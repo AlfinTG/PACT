@@ -9,14 +9,15 @@
 <link rel="stylesheet" href="splash.css">
 <link rel="stylesheet" href="glass.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
 
 <div id="splash" onclick="endSplash()" aria-label="PACT">
   <div class="sp-inner">
     <svg class="sp-mark" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true">
-      <rect class="sp-box" x="4" y="4" width="56" height="56" rx="16" fill="none" stroke="#37C79A" stroke-width="4"/>
-      <path class="sp-tick" d="M19 33 L28 42 L46 22" fill="none" stroke="#EEF3F7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect class="sp-box" x="4" y="4" width="56" height="56" rx="16" fill="none" stroke="#C9F2B2" stroke-width="4"/>
+      <path class="sp-tick" d="M19 33 L28 42 L46 22" fill="none" stroke="#F4F2FC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <div class="sp-word"><span>P</span><span>A</span><span>C</span><span>T</span></div>
     <div class="sp-tag">Permission And Consent Token</div>
@@ -47,9 +48,9 @@
       </div>
       <div class="permit-live">
         <div class="top"><span>Riya's permit, December</span><span class="mono">PACT-RIYA-01</span></div>
-        <div class="amt num">₹2,000</div>
-        <div class="of">budget left of ₹2,000</div>
-        <div class="bar"><i id="lp-bar" style="width:100%"></i></div>
+        <div class="amt num">₹250</div>
+        <div class="of">left of ₹2,000</div>
+        <div class="bar"><i style="width:12.5%"></i></div>
         <div class="live-row"><span>Study lamp, Amazon</span><b class="ok">Paid ₹1,150</b></div>
         <div class="live-row"><span>Notebook set, Stationery</span><b class="ok">Paid ₹600</b></div>
         <div class="live-row"><span>Headphones, Amazon</span><b class="warn">Needs parent</b></div>
@@ -113,7 +114,7 @@
     </div>
     <div id="auth-code" class="hide">
       <h1 id="auth-title">Enter your code</h1>
-      <p class="sub" id="auth-sub">Sent to your phone ending 6133.</p>
+      <p class="sub" id="auth-sub">Showcase code.</p>
       <div class="auth-code"><input id="auth-input" type="text" inputmode="numeric" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')verifyCode()"></div>
       <div class="auth-err" id="auth-err"></div>
       <button class="btn green block" onclick="verifyCode()">Sign in</button>
@@ -171,7 +172,7 @@
       <button class="out" onclick="signOut()">Sign out</button>
     </aside>
     <div class="main">
-      <div class="top"><h1 id="page-title">Overview</h1><span class="when" id="when"></span></div>
+      <div class="top"><div><h1 id="page-title">Home</h1><span class="when" id="when"></span></div><span class="permit-chip" id="permit-chip"></span></div>
       <div class="banner" id="pause-banner"><span>Permit is paused. The assistant will not pay anything.</span><button class="btn sm" onclick="resumeFromBanner()">Resume</button></div>
       <div id="view"></div>
     </div>
