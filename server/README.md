@@ -1,34 +1,41 @@
-# PACT server (Node + Neon + Gemini + payments)
+# PACT server and web app
 
-Run locally: `npm install && npm start`. Open http://localhost:8080.
+PACT is a spend permit for AI shopping agents. A parent sets a budget and rules. A student asks an assistant for things. PACT pays inside the rules with a one-use link, asks the parent for one yes above the auto limit, and logs every answer with a reason.
 
-Without keys, the server runs in memory with a keyword parser, and payments run in demo mode.
+## Run locally
+
+    cd server
+    npm install
+    npm start
+
+The server runs on PORT (default 8080). Without DATABASE_URL it uses memory. Without GEMINI_API_KEY it uses simple keyword rules.
 
 ## Environment
-- `DATABASE_URL` Neon Postgres connection string (tables are created on start).
-- `GEMINI_API_KEY` Google AI Studio key. `GEMINI_MODEL` optional, default gemini-2.0-flash.
-- `PUBLIC_URL` public address of this app, used in payment callbacks.
-- Payments (each provider is live only when its keys are set):
-  - Stripe: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
-  - Razorpay: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
-  - UPI wallets (PhonePe, Paytm, GPay through a UPI link): `WALLET_API_URL`, `WALLET_API_KEY`, `WALLET_WEBHOOK_SECRET`
 
-## API for shops and payment partners
-- `GET /api/health` shows db, ai and payment status.
-- `GET /api/integrations` lists Stripe, Razorpay and wallet, with live or demo status.
-- `GET /api/state` returns permit, requests and log.
-- `POST /api/chat {text}` runs the student request through the rules and returns the reply and new state.
-- `POST /api/approve {id, decision}` is the parent's one-time yes or no.
-- `POST /api/permit {budget, cap, auto_under, shops, paused}` edits the permit.
-- `POST /api/pay {request_id, provider}` starts a payment for a released permit.
-- `POST /api/webhooks/stripe|razorpay|wallet` takes signed events. A good signature marks the payment settled and writes the log. A bad signature gets 400.
-- `GET /api/payments` lists payments.
+- PORT, DATABASE_URL (Neon), GEMINI_API_KEY, GEMINI_MODEL (default gemini-2.0-flash)
+- PUBLIC_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, WALLET_API_URL, WALLET_API_KEY, WALLET_WEBHOOK_SECRET
+- CORS_ORIGINS: comma list of allowed frontend origins. Default is * for the public demo. Set it to your Embarko URL in production, for example https://your-app.embarko.app
 
-PACT never holds money. It releases a one-use permit, then the payment partner moves the money from parent to shop. Webhook secrets are checked with HMAC SHA-256.
+## One Render service (default)
 
-## Deploy on Render
-1. Push this `server/` folder to the repo `AlfinTG/PACT` (or use the whole repo with root `server`).
-2. On render.com: New, Web Service, connect AlfinTG/PACT.
-3. Root directory: `server`. Build: `npm install`. Start: `npm start`.
-4. Add the environment variables above.
-5. Deploy, then open `<render-url>/api/health`.
+Root directory: server. Build: npm install. Start: npm start. The same server serves the page and the API.
+
+## Split deploy: Embarko frontend + Render API
+
+1. Render: deploy the server folder as usual. API lives at https://YOUR-SERVICE.onrender.com.
+2. Embarko: deploy only the static files from server/public (index.html, app.js, api.js, data.js, css files, upgrade.js, craft.js, favicon is inline).
+3. Before api.js loads on the Embarko page, set the API address. Add this line in index.html just before the api.js script tag:
+
+       <script>window.PACT_API_BASE = "https://YOUR-SERVICE.onrender.com";</script>
+
+4. On Render, set CORS_ORIGINS to the Embarko URL.
+
+All API calls go through apiUrl() in api.js, so nothing else changes.
+
+## API
+
+- GET /api/health, /api/state, /api/summary, /api/integrations, /api/payments
+- POST /api/chat, /api/approve, /api/permit, /api/pay, /api/redeem, /api/demo/seed
+- POST /api/webhooks/stripe, /api/webhooks/razorpay, /api/webhooks/wallet
+
+Showcase sign-in: parent PACT-P code 1200, student PACT-S code 4821. Payments are demo labelled until live keys are added.
