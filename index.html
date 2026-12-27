@@ -3,67 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PACT — your spend assistant</title>
+<title>PACT — a permit for AI agents that spend</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shell.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">PACT<span>.</span></div>
-    <div class="asof">permit, not a card</div>
-  </header>
-  <div class="tabs">
-    <button id="tab-home" class="on" onclick="show('home')">Assistant</button>
-    <button id="tab-permit" onclick="show('permit')">Permit</button>
-    <button id="tab-log" onclick="show('log')">Log</button>
-  </div>
-  <section id="view-home">
-    <div class="money">
-      <div><div class="lab">Riya's permit, December</div><div class="amt" id="left">₹2,000</div></div>
-      <div class="sub">left of ₹2,000<br>cap ₹1,500 per buy<br>auto under ₹1,200</div>
-    </div>
-    <div class="meta" id="summary" style="margin:0 0 12px"></div>
-    <div id="pending"></div>
-    <div id="last"></div>
-    <div class="chat" id="chat"></div>
-    <div class="chips">
-      <button onclick="say('study lamp')">study lamp</button>
-      <button onclick="say('headphones')">headphones</button>
-      <button onclick="say('notebook set')">notebook set</button>
-      <button onclick="say('kurta')">kurta</button>
-      <button onclick="say('gaming mouse')">gaming mouse</button>
-    </div>
-    <div class="notice">Demo assistant, scripted. Payments are simulated and no real money moves.</div>
-  </section>
-  <section id="view-permit" class="hidden">
-    <h1>Riya's permit</h1>
-    <p class="meta">Set once. The assistant follows these rules for every request.</p>
-    <div class="card">
-      <div class="row"><span class="meta">Student</span><b>Riya</b></div>
-      <div class="row" style="margin-top:8px"><span class="meta">Budget this month</span><b>₹2,000</b></div>
-      <div class="row" style="margin-top:8px"><span class="meta">Cap per buy</span><b>₹1,500</b></div>
-      <div class="row" style="margin-top:8px"><span class="meta">Allowed shops</span><b style="text-align:right;font-size:14px">Amazon, Flipkart, Myntra, Stationery</b></div>
-      <div class="row" style="margin-top:8px"><span class="meta">Permit ID</span><b>PACT-RIYA-01</b></div>
-      <label for="auto">Auto-approve buys under</label>
-      <input id="auto" type="number" value="1200" min="0" step="50" onchange="setAuto(this.value)">
-      <div class="meta" style="margin-top:8px">Below this, the assistant decides and pays alone. Above it, your parent is asked.</div>
-    </div>
-    <div class="btns" style="margin-bottom:4px"><button class="btn" id="pausebtn" onclick="togglePause()">Pause permit</button></div>
-    <div class="meta" style="margin-top:8px" id="pausetip">Paused means the assistant will not pay anything until you resume.</div>
-    <h2>Requests</h2>
-    <div id="requests"></div>
-  </section>
-  <section id="view-log" class="hidden">
-    <h1>Decision log</h1>
-    <p class="meta">Every request, every answer, every reason. This is the record a parent or a judge can read.</p>
-    <div class="card"><div class="log" id="log-body"></div></div>
-  </section>
-</div>
-<div class="bar"><div class="barin">
-  <input id="in" type="text" placeholder="Ask for something, or say approve or no" autocomplete="off" onkeydown="if(event.key==='Enter')send()">
-  <button class="btn" onclick="send()">Send</button>
+<section id="view-landing" class="view on"></section>
+<section id="view-login" class="view">
+<div class="login"><div class="box">
+<div class="brand">PACT<i>.</i></div>
+<h1>Who is signing in?</h1>
+<p>Choose a demo account. No password needed.</p>
+<button class="role" onclick="signIn('parent')"><span class="av">P</span><span><b>Parent</b><span>Riya's father. Sets the permit, approves big buys.</span></span></button>
+<button class="role" onclick="signIn('student')"><span class="av r">R</span><span><b>Student</b><span>Riya. Asks the assistant for things she needs.</span></span></button>
+<a class="back" onclick="go('/')">Back to home</a>
 </div></div>
+</section>
+<section id="view-app" class="view">
+<div class="shell">
+<aside class="side">
+<div class="brand">PACT<i>.</i></div>
+<div class="who" id="side-who">Signed in</div>
+<nav>
+<button class="navbtn on" id="nav-assistant" onclick="go('/app/assistant')">Assistant</button>
+<button class="navbtn" id="nav-requests" onclick="go('/app/requests')">Requests <span class="dot" id="dot-requests">0</span></button>
+<button class="navbtn" id="nav-permit" onclick="go('/app/permit')">Permit</button>
+<button class="navbtn" id="nav-log" onclick="go('/app/log')">Decision log</button>
+</nav>
+<button class="out" onclick="signOut()">Sign out</button>
+</aside>
+<div class="main">
+<div class="topbar"><h1 id="page-title">Assistant</h1><span class="badge" id="top-badge">Riya's permit</span></div>
+<div id="pane-assistant">
+<div class="money"><div><div class="lab">Riya's permit, December</div><div class="amt" id="left">₹2,000</div></div><div class="sub" id="money-sub"></div></div>
+<div class="meta" id="summary" style="margin-bottom:12px"></div>
+<div id="pending"></div>
+<div id="last"></div>
+<div class="chat" id="chat"></div>
+<div class="chips">
+<button onclick="say('study lamp')">study lamp</button>
+<button onclick="say('headphones')">headphones</button>
+<button onclick="say('notebook set')">notebook set</button>
+<button onclick="say('kurta')">kurta</button>
+<button onclick="say('gaming mouse')">gaming mouse</button>
+</div>
+<div class="composer"><input id="in" type="text" placeholder="Ask for something, or say approve or no" autocomplete="off" onkeydown="if(event.key==='Enter')send()"><button class="btn" onclick="send()">Send</button></div>
+<div class="notice">Demo assistant, scripted. Payments are simulated and no real money moves.</div>
+</div>
+<div id="pane-requests" class="hidden">
+<div id="requests-waiting"></div>
+<h2 style="font-size:14px;color:var(--muted);margin:22px 0 8px">All requests</h2>
+<div id="requests"></div>
+</div>
+<div id="pane-permit" class="hidden">
+<div class="grid2">
+<div class="card">
+<div class="kv"><span class="meta">Student</span><b>Riya</b></div>
+<div class="kv"><span class="meta">Budget this month</span><b>₹2,000</b></div>
+<div class="kv"><span class="meta">Cap per buy</span><b>₹1,500</b></div>
+<div class="kv"><span class="meta">Allowed shops</span><b style="font-size:14px;text-align:right">Amazon, Flipkart, Myntra, Stationery</b></div>
+<div class="kv"><span class="meta">Permit ID</span><b>PACT-RIYA-01</b></div>
+</div>
+<div class="card">
+<label for="auto" style="margin-top:0">Auto-approve agent buys under</label>
+<input id="auto" type="number" value="1200" min="0" step="50" onchange="setAuto(this.value)">
+<div class="meta" style="margin-top:8px">Below this, the assistant decides and pays alone. Above it, the parent is asked.</div>
+<div class="btns"><button class="btn" id="pausebtn" onclick="togglePause()">Pause permit</button></div>
+<div class="meta" style="margin-top:8px">Paused means the assistant will not pay anything until you resume.</div>
+</div>
+</div>
+</div>
+<div id="pane-log" class="hidden">
+<p class="meta">Every request, every answer, every reason. This is the record a parent or a judge can read.</p>
+<div class="card"><div class="log" id="log-body"></div></div>
+</div>
+</div>
+</div>
+<div class="mobilebar">
+<button class="on" id="mob-assistant" onclick="go('/app/assistant')">Assistant</button>
+<button id="mob-requests" onclick="go('/app/requests')">Requests</button>
+<button id="mob-permit" onclick="go('/app/permit')">Permit</button>
+<button id="mob-log" onclick="go('/app/log')">Log</button>
+</div>
+</section>
 <script src="rules.js"></script>
+<script src="core.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
