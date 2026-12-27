@@ -149,21 +149,22 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/demo/seed" && req.method === "POST") {
       await db.clearAll();
+      await db.updatePermit({ budget: 2000, cap: 1500, auto_under: 800, shops: ["Amazon", "Flipkart", "Myntra", "Stationery"], paused: false });
       const demo = [
-        { id: "REQ-201", item: "Study lamp", shop: "Amazon", price: 1150, status: "paid", reason: "Rs 1,150 for study lamp on Amazon is under the auto limit of Rs 1,200. Paid with a one-use link. That link is now closed." },
-        { id: "REQ-202", item: "Notebook set", shop: "Stationery", price: 600, status: "paid", reason: "Rs 600 for notebook set on Stationery is under the auto limit of Rs 1,200. Paid with a one-use link. That link is now closed." },
-        { id: "REQ-203", item: "Kurta", shop: "Myntra", price: 899, status: "blocked", reason: "Only Rs 250 is left this month. Kurta costs Rs 899, so it was not bought." },
-        { id: "REQ-204", item: "Wireless headphones", shop: "Amazon", price: 1900, status: "waiting", reason: "Wireless headphones costs Rs 1,900, above the cap of Rs 1,500. Ramesh was asked for one yes." },
-        { id: "REQ-205", item: "Gaming mouse", shop: "RapidDeals", price: 740, status: "blocked", reason: "RapidDeals is not on the allowed shop list. Nothing was paid there." },
-        { id: "REQ-206", item: "Study lamp", shop: "Amazon", price: 1150, status: "blocked", reason: "A study lamp was already paid for this month (REQ-201). A second one was not bought." },
-        { id: "REQ-207", item: "Gaming keyboard", shop: "Flipkart", price: 1650, status: "waiting", reason: "Gaming keyboard costs Rs 1,650, above the cap of Rs 1,500. Ramesh was asked for one yes." }
+        { id: "REQ-201", item: "Study lamp", shop: "Amazon", price: 1150, status: "waiting", reason: "Rs 1,150 is above the auto limit of Rs 800 but inside the cap of Rs 1,500. Ramesh was asked for one yes." },
+        { id: "REQ-202", item: "Notebook set", shop: "Stationery", price: 600, status: "paid", reason: "Rs 600 for notebook set on Stationery is under the auto limit of Rs 800. Paid with a one-use link. That link is now closed." },
+        { id: "REQ-203", item: "Kurta", shop: "Ajio", price: 899, status: "blocked", reason: "Ajio is not on the allowed shop list. Nothing was paid there." },
+        { id: "REQ-204", item: "Gaming mouse", shop: "RapidDeals", price: 740, status: "blocked", reason: "RapidDeals is not on the allowed shop list. Nothing was paid there." },
+        { id: "REQ-205", item: "Wireless headphones", shop: "Amazon", price: 1900, status: "blocked", reason: "Rs 1,900 is above the cap of Rs 1,500 on one buy. Not paid. Raise the cap in Permit to allow it." },
+        { id: "REQ-206", item: "Notebook set", shop: "Stationery", price: 600, status: "blocked", reason: "A notebook set was already paid for this month (REQ-202). A second one was not bought." },
+        { id: "REQ-207", item: "Gaming keyboard", shop: "Flipkart", price: 1650, status: "blocked", reason: "Rs 1,650 is above the cap of Rs 1,500 on one buy. Not paid. Raise the cap in Permit to allow it." }
       ];
       for (const r of demo.slice().reverse()) {
         const row = Object.assign({}, r, { pay_link: r.status === "paid" ? payLink() : null, alt: null });
         await db.addRequest(row);
         await db.addLog({ request_id: r.id, item: r.item, shop: r.shop, price: r.price, status: r.status, reason: r.reason });
       }
-      const first = demo[0];
+      const first = demo.find(x => x.status === "paid");
       await db.addPayment({ id: "PAY-DEMO01", request_id: first.id, provider: "razorpay", mode: "demo", external_id: "demo_razorpay_seed01", link: "pact-pay://demo/demo_razorpay_seed01", amount: first.price, status: "settled" });
       return send(res, 200, { ok: true, seeded: demo.length, state: await state() });
     }
