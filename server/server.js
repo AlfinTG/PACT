@@ -33,7 +33,14 @@ function readRaw(req) {
 function state() {
   return Promise.all([db.getPermit(), db.getRequests(), db.getLogs()]).then(([permit, requests, log]) => ({ permit, requests, log }));
 }
-function rid(n) { return "REQ-" + String(200 + n); }
+function rid(requests) {
+  let max = 200;
+  (requests || []).forEach(r => {
+    const n = parseInt(String(r.id || "").split("-")[1], 10);
+    if (n > max) max = n;
+  });
+  return "REQ-" + (max + 1);
+}
 function payLink() { return "PACT-PAY-" + Math.random().toString(36).slice(2, 8).toUpperCase(); }
 
 async function chat(text) {
@@ -65,7 +72,7 @@ async function chat(text) {
   const c = rules.findItem(parsed.keyword || text) || rules.findItem(text);
   if (!c) return { reply: note + "I can help with a study lamp, notebook set, kurta, wireless headphones, gaming keyboard or gaming mouse. What do you need?" };
   const out = rules.decide(permit, requests, c);
-  const req = { id: rid(requests.length), item: c.item, shop: c.shop, price: c.price, status: out.status, reason: out.reason, pay_link: out.status === "paid" ? payLink() : null, alt: c.alt || null };
+  const req = { id: rid(requests), item: c.item, shop: c.shop, price: c.price, status: out.status, reason: out.reason, pay_link: out.status === "paid" ? payLink() : null, alt: c.alt || null };
   await db.addRequest(req);
   await db.addLog({ request_id: req.id, item: req.item, shop: req.shop, price: req.price, status: req.status, reason: req.reason });
   return { reply: note + out.reason, request: req };
