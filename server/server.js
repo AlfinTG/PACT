@@ -59,13 +59,37 @@ function rid(requests) {
 function payLink() { return "PACT-PAY-" + crypto.randomBytes(4).toString("hex").toUpperCase().slice(0, 8); }
 function payId() { return "PAY-" + crypto.randomBytes(3).toString("hex").toUpperCase(); }
 
-async function chat(text) {
+function cleanTitle(t) {
+  let s = String(t || "").toLowerCase()
+    .replace(/\b(i|we)\s+(need|want|would like|'d like|have to get|have to buy|gotta get)\b/g, " ")
+    .replace(/\b(can you|could you|please|pls|get me|buy me|order|purchase|pa|plz)\b/g, " ")
+    .replace(/\b(under|below|less than|max|within|budget|upto|up to)\s*(rs\.?|₹)?\s*\d{2,5}/g, " ")
+    .replace(/\b(from|on|at)\s+(amazon|flipkart|myntra|stationery|rapiddeals)\b/g, " ")
+    .replace(/\bfor\s+(my|the|our)\b/g, " ")
+    .replace(/^(a|an|the|some|one)\s+/i, " ")
+    .replace(/\b\d+\s*(x|pcs?|pieces?|sets?|packs?)?\b/g, " ")
+    .replace(/[^a-z0-9\s&()-]/g, " ").replace(/\s+/g, " ").trim();
+  if (!s) s = "custom item";
+  return s.split(" ").slice(0, 5).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+
+function infoReply(permit, requests) {
+  const w = requests.filter(r => r.status === "waiting");
+  let s = "You have " + rules.fmt(rules.left(permit, requests)) + " left of " + rules.fmt(permit.budget) + ". You spent " + rules.fmt(rules.spent(requests)) + " this month.";
+  s += " Auto limit is " + rules.fmt(permit.auto_under) + " and the cap per buy is " + rules.fmt(permit.cap) + ".";
+  if (permit.paused) s += " The permit is paused right now.";
+  if (w.length) s += " Waiting for " + permit.parent + ": " + w.map(r => r.item + " at " + rules.fmt(r.price)).join(", ") + ".";
+  return s;
+}
+
+async function chat(text, history) {
   const permit = await db.getPermit();
   const requests = await db.getRequests();
-  let parsed = (await ai.askGemini(text, permit)) || ai.keywordParse(text);
+  let parsed = (await ai.askGemini(text, permit, requests, history)) || ai.keywordParse(text);
   const note = parsed.reply ? parsed.reply + " " : "";
 
   if (parsed.action === "chat") return { reply: parsed.reply || "Tell me what you need." };
+  if (parsed.action === "info") return { reply: parsed.reply || infoReply(permit, requests) };
 
   if (parsed.action === "approve" || parsed.action === "reject") {
     const waiting = requests.find(r => r.status === "waiting");
@@ -73,7 +97,7 @@ async function chat(text) {
     if (parsed.action === "reject") {
       const r = await db.updateRequest(waiting.id, { status: "blocked", reason: "Parent said no. Nothing was paid." });
       await db.addLog({ request_id: r.id, item: r.item, shop: r.shop, price: r.price, status: r.status, reason: r.reason });
-      return { reply: "Your father said no to the " + r.item.toLowerCase() + ". Nothing was paid." };
+      return { reply: "Ramesh said no to the " + r.item.toLowerCase() + ". Nothing was paid." };
     }
     const left = rules.left(permit, requests);
     if (permit.paused || Number(waiting.price) > left) {
@@ -85,14 +109,31 @@ async function chat(text) {
     const link = payLink();
     const r = await db.updateRequest(waiting.id, { status: "paid", pay_link: link, reason: "Parent approved once. Paid " + rules.fmt(waiting.price) + " to " + waiting.shop + ". The link is used and closed." });
     await db.addLog({ request_id: r.id, item: r.item, shop: r.shop, price: r.price, status: r.status, reason: r.reason });
-    return { reply: "Your father said yes. Paid " + rules.fmt(r.price) + " for the " + r.item.toLowerCase() + " with one-use link " + link + ". " + rules.fmt(rules.left(permit, requests.concat([r]))) + " is left." };
+    return { reply: "Ramesh said yes. Paid " + rules.fmt(r.price) + " for the " + r.item.toLowerCase() + " with one-use link " + link + ". " + rules.fmt(rules.left(permit, requests.concat([r]))) + " is left." };
   }
 
-  const c = rules.findItem(parsed.keyword || text) || rules.findItem(text);
-  if (!c) return { reply: note + "I can help with a study lamp, notebook set, kurta, wireless headphones, gaming keyboard or gaming mouse. What do you need?" };
-  const out = rules.decide(permit, requests, c);
+  const qty = Math.max(1, Math.min(10, Math.round(Number(parsed.quantity) || 1)));
+  let c = null;
+  if (parsed.catalogue_item) c = rules.findItem(parsed.catalogue_item);
+  if (!c) c = rules.findItem(text);
+  if (!c && parsed.keyword) c = rules.findItem(parsed.keyword);
+  let estimated = false, entry, maxPrice = Number(parsed.max_price) || 0;
+  if (c) {
+    entry = { item: qty > 1 ? c.item + " \u00d7" + qty : c.item, shop: c.shop, price: Number(c.price) * qty };
+  } else {
+    // Custom request: the AI read the item and gave a realistic Indian price.
+    let title = parsed.item ? cleanTitle(parsed.item) : cleanTitle(text);
+    if (!title || title.toLowerCase() === "Custom Item") title = cleanTitle(text);
+    estimated = true;
+    let unit = Math.round(Number(parsed.price_guess) || 0);
+    if (unit <= 0) unit = maxPrice > 0 ? maxPrice : 250;
+    unit = Math.max(20, Math.min(50000, unit));
+    const shop = parsed.shop || rules.defaultShop(title, permit);
+    entry = { item: qty > 1 ? title + " \u00d7" + qty : title, shop, price: unit, alt: "Estimated price by AI. " + permit.parent + " confirms before paying." };
+  }
+  const out = rules.decide(permit, requests, entry, { estimated, max_price: maxPrice });
   const link = out.status === "paid" ? payLink() : null;
-  const req = { id: rid(requests), item: c.item, shop: c.shop, price: c.price, status: out.status, reason: out.reason, pay_link: link, alt: c.alt || null, redeemed: false };
+  const req = { id: rid(requests), item: entry.item, shop: entry.shop, price: entry.price, status: out.status, reason: out.reason, pay_link: link, alt: entry.alt || null, redeemed: false };
   await db.addRequest(req);
   await db.addLog({ request_id: req.id, item: req.item, shop: req.shop, price: req.price, status: req.status, reason: req.reason });
   let reply = note + out.reason;
@@ -111,7 +152,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   try {
-    if (p === "/api/health") return send(res, 200, { ok: true, version: "1.1", db: db.usingDB() ? "neon" : "memory", ai: ai.hasAI() ? "gemini" : "rules", payments: payments.list().filter(x => x.live).map(x => x.id) });
+    if (p === "/api/health") return send(res, 200, { ok: true, version: "1.2", db: db.usingDB() ? "neon" : "memory", ai: ai.hasAI() ? "gemini" : "rules", payments: payments.list().filter(x => x.live).map(x => x.id) });
     if (p === "/api/state") return send(res, 200, await state());
     if (p === "/api/summary" && req.method === "GET") {
       const [permit, requests] = await Promise.all([db.getPermit(), db.getRequests()]);
@@ -123,7 +164,8 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/chat" && req.method === "POST") {
       const body = await readBody(req);
       const text = String(body.text || "").slice(0, 500);
-      const out = await chat(text);
+      const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+      const out = await chat(text, history);
       return send(res, 200, Object.assign({ reply: out.reply }, await state()));
     }
     if (p === "/api/approve" && req.method === "POST") {
