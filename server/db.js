@@ -1,7 +1,7 @@
 const URL = process.env.DATABASE_URL || "";
 let pool = null;
 let mem = null;
-const PERMIT = { id: "PACT-RIYA-01", student: "Riya", parent: "Ramesh", budget: 2000, cap: 1500, auto_under: 1200, shops: ["Amazon", "Flipkart", "Myntra", "Stationery"], paused: false };
+const PERMIT = { id: "PACT-RIYA-01", student: "Riya", parent: "Ramesh", budget: 2000, cap: 1500, auto_under: 800, shops: ["Amazon", "Flipkart", "Myntra", "Stationery"], paused: false };
 
 function usingDB() { return !!URL; }
 
@@ -12,7 +12,8 @@ async function init() {
   await pool.query(`create table if not exists permits (
     id text primary key, student text, parent text, budget int, cap int, auto_under int, shops text[], paused boolean, updated_at timestamptz default now())`);
   await pool.query(`create table if not exists requests (
-    id text primary key, permit_id text, item text, shop text, price int, status text, reason text, pay_link text, alt text, created_at timestamptz default now())`);
+    id text primary key, permit_id text, item text, shop text, price int, status text, reason text, pay_link text, alt text, redeemed boolean default false, created_at timestamptz default now())`);
+  await pool.query(`alter table requests add column if not exists redeemed boolean default false`);
   await pool.query(`create table if not exists logs (
     id bigserial primary key, permit_id text, request_id text, item text, shop text, price int, status text, reason text, created_at timestamptz default now())`);
   await pool.query(`create table if not exists payments (
@@ -40,9 +41,9 @@ async function getLogs() {
   return r.rows;
 }
 async function addRequest(req) {
-  if (!usingDB()) { mem.requests.unshift(req); return req; }
-  await pool.query("insert into requests (id,permit_id,item,shop,price,status,reason,pay_link,alt) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-    [req.id, PERMIT.id, req.item, req.shop, req.price, req.status, req.reason, req.pay_link || null, req.alt || null]);
+  if (!usingDB()) { mem.requests.unshift(Object.assign({ redeemed: false }, req)); return req; }
+  await pool.query("insert into requests (id,permit_id,item,shop,price,status,reason,pay_link,alt,redeemed) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+    [req.id, PERMIT.id, req.item, req.shop, req.price, req.status, req.reason, req.pay_link || null, req.alt || null, !!req.redeemed]);
   return req;
 }
 async function updateRequest(id, patch) {
