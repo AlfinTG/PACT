@@ -61,3 +61,32 @@ a{color:inherit}
 .banner{background:rgba(201,242,178,.3);color:#2F4A1F}
 .copy:hover{background:rgba(201,242,178,.32)}
 .st .v.amber{color:#3D5A2A}
+
+/* direction C: family friendly, with token logo (logo 3) */
+body{background:linear-gradient(180deg,#F4F3FB 0%,#EEF3F4 100%);font-size:16.5px}
+.hero h1{letter-spacing:-0.025em;line-height:1.02}
+.sect h2,.box h1,.wizard h2,.top h1,.log-title{letter-spacing:-0.02em}
+.btn{border-radius:999px;padding:14px 24px;font-weight:700}
+.btn.sm{padding:10px 18px}
+.btn.green{box-shadow:0 14px 26px -16px rgba(37,42,120,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.card,.st,.tile,.stat,.role,.wizard,.hero-card,.permit-live,.access{border-radius:22px}
+.hero-card,.permit-live{border-radius:26px;padding:28px 30px}
+.chip,.filters button{border-radius:999px}
+.field input[type=text],.field input[type=number],.auth-code input{border-radius:16px}
+.composer input{border-radius:999px;padding:15px 20px}
+.msg{border-radius:20px;font-size:15.5px}
+.side{border-radius:0 24px 24px 0}
+.navbtn{border-radius:14px;font-size:15px}
+.st .v{font-size:27px}
+.tile b{font-size:17px}
+.sect .lead,.hero p{color:#2A2E5C}
+/* token mark: rounded token, side notch, check inside */
+.logo .mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(160deg,#D6F7C1,#A9DC92);color:transparent;font-size:0;position:relative;overflow:hidden;flex:none;box-shadow:0 6px 14px -8px rgba(14,16,46,.55),inset 0 1px 0 rgba(255,255,255,.8)}
+.logo .mark:before{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:#252A78}
+.logo .mark:after{content:"";position:absolute;left:10px;top:8px;width:8px;height:13px;border:solid #0E102E;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}
+.side .logo .mark:before{background:#EDEFF6}
+/* pay with row */
+.pay-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed rgba(14,16,46,.12)}
+.pay-row .meta{margin-right:2px}
+.pay-row button{border:1px solid rgba(37,42,120,.16);background:rgba(255,255,255,.8);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:650;color:var(--ink);cursor:pointer;font-family:inherit}
+.pay-row button:hover{background:#C9F2B2;border-color:#A9DC92}
