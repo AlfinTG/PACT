@@ -30,6 +30,8 @@
       var v = n.nodeValue;
       if(v.indexOf(" · ") !== -1) v = v.split(" · ").join(", ");
       if(v === "SHOWCASE ACCESS") v = "Showcase access";
+      if(v.indexOf("Rs ") !== -1) v = v.replace(/\bRs (?=\d)/g, "\u20b9");
+      if(v === "Green means paid inside your rules. \"Needs your yes\" waits for you. \"Not paid\" shows the exact rule that stopped it.") v = "Paid means inside your rules. \"Needs your yes\" waits for you. \"Not paid\" shows the exact rule that stopped it.";
       if(v !== n.nodeValue) n.nodeValue = v;
     }
   }
