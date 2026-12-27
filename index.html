@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PACT — your spend assistant</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">PACT<span>.</span></div>
+    <div class="asof">permit, not a card</div>
+  </header>
+  <div class="tabs">
+    <button id="tab-home" class="on" onclick="show('home')">Assistant</button>
+    <button id="tab-permit" onclick="show('permit')">Permit</button>
+    <button id="tab-log" onclick="show('log')">Log</button>
+  </div>
+
+  <section id="view-home">
+    <div class="money">
+      <div><div class="lab">Riya's permit, December</div><div class="amt" id="left">₹2,000</div></div>
+      <div class="sub">left of ₹2,000<br>cap ₹1,500 per buy<br>auto under ₹1,200</div>
+    </div>
+    <div id="pending"></div>
+    <div id="last"></div>
+    <div class="chat" id="chat"></div>
+    <div class="chips">
+      <button onclick="say('study lamp')">study lamp</button>
+      <button onclick="say('headphones')">headphones</button>
+      <button onclick="say('notebook set')">notebook set</button>
+      <button onclick="say('kurta')">kurta</button>
+      <button onclick="say('gaming mouse')">gaming mouse</button>
+    </div>
+    <div class="notice">Demo assistant, scripted. Payments are simulated and no real money moves.</div>
+  </section>
+
+  <section id="view-permit" class="hidden">
+    <h1>Riya's permit</h1>
+    <p class="meta">Set once. The assistant follows these rules for every request.</p>
+    <div class="card">
+      <div class="row"><span class="meta">Student</span><b>Riya</b></div>
+      <div class="row" style="margin-top:8px"><span class="meta">Budget this month</span><b>₹2,000</b></div>
+      <div class="row" style="margin-top:8px"><span class="meta">Cap per buy</span><b>₹1,500</b></div>
+      <div class="row" style="margin-top:8px"><span class="meta">Allowed shops</span><b style="text-align:right;font-size:14px">Amazon, Flipkart, Myntra, Stationery</b></div>
+      <div class="row" style="margin-top:8px"><span class="meta">Permit ID</span><b>PACT-RIYA-01</b></div>
+      <label for="auto">Auto-approve buys under</label>
+      <input id="auto" type="number" value="1200" min="0" step="50" onchange="setAuto(this.value)">
+      <div class="meta" style="margin-top:8px">Below this, the assistant decides and pays alone. Above it, your parent is asked.</div>
+    </div>
+    <h2>Requests</h2>
+    <div id="requests"></div>
+  </section>
+
+  <section id="view-log" class="hidden">
+    <h1>Decision log</h1>
+    <p class="meta">Every request, every answer, every reason. This is the record a parent or a judge can read.</p>
+    <div class="card"><div class="log" id="log-body"></div></div>
+  </section>
+</div>
+
+<div class="bar"><div class="barin">
+  <input id="in" type="text" placeholder="Ask for something, or say approve or no" autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+  <button class="btn" onclick="send()">Send</button>
+</div></div>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
