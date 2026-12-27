@@ -100,4 +100,14 @@ async function updatePayment(id, patch) {
   return r.rows[0];
 }
 
-module.exports = { init, getPermit, getRequests, getLogs, addRequest, updateRequest, updatePermit, addLog, addPayment, listPayments, findPayment, updatePayment, usingDB, PERMIT_ID: PERMIT.id };
+async function clearAll() {
+  if (!usingDB()) {
+    mem.requests = []; mem.logs = []; mem.payments = [];
+    Object.assign(mem.permit, PERMIT);
+    return;
+  }
+  for (const t of ["payments", "logs", "requests"]) await pool.query("delete from " + t + " where permit_id = $1", [PERMIT.id]);
+  await pool.query("update permits set budget=$2, cap=$3, auto_under=$4, shops=$5, paused=false, updated_at=now() where id=$1", [PERMIT.id, PERMIT.budget, PERMIT.cap, PERMIT.auto_under, PERMIT.shops]);
+}
+
+module.exports = { init, clearAll, getPermit, getRequests, getLogs, addRequest, updateRequest, updatePermit, addLog, addPayment, listPayments, findPayment, updatePayment, usingDB, PERMIT_ID: PERMIT.id };
