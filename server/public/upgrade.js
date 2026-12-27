@@ -1,9 +1,18 @@
-/* PACT client layer: brand v2 (Permit Ring), one-use link redemption, copy clean-up */
+/* PACT client layer: brand v2 (Permit Ring), craft layer, one-use link redemption, copy clean-up */
 (function(){
   if(typeof document !== "undefined" && !document.getElementById("pact-brand")){
     var link = document.createElement("link");
     link.id = "pact-brand"; link.rel = "stylesheet"; link.href = "brand.css";
     document.head.appendChild(link);
+  }
+  if(typeof document !== "undefined" && !document.getElementById("pact-craft")){
+    var cl = document.createElement("link");
+    cl.id = "pact-craft"; cl.rel = "stylesheet"; cl.href = "craft.css";
+    document.head.appendChild(cl);
+    var cj = document.createElement("script");
+    cj.id = "pact-craft-js"; cj.src = "craft.js";
+    if(document.body) document.body.appendChild(cj);
+    else document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(cj); });
   }
 
   var MARK = '<svg viewBox="0 0 40 40" role="img" aria-label="PACT">' +
@@ -28,7 +37,7 @@
     while((n = w.nextNode())){
       if(!n.nodeValue) continue;
       var v = n.nodeValue;
-      if(v.indexOf(" · ") !== -1) v = v.split(" · ").join(", ");
+      if(v.indexOf(" \u00b7 ") !== -1) v = v.split(" \u00b7 ").join(", ");
       if(v === "SHOWCASE ACCESS") v = "Showcase access";
       if(v.indexOf("Rs ") !== -1) v = v.replace(/\bRs (?=\d)/g, "\u20b9");
       if(v === "Green means paid inside your rules. \"Needs your yes\" waits for you. \"Not paid\" shows the exact rule that stopped it.") v = "Paid means inside your rules. \"Needs your yes\" waits for you. \"Not paid\" shows the exact rule that stopped it.";
@@ -78,7 +87,7 @@
   attachRedeem();
   window.redeemLink = async function(link){
     try {
-      var r = await fetch("/api/redeem", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ link: link }) });
+      var r = await fetch((typeof apiUrl === "function" ? apiUrl("/api/redeem") : "/api/redeem"), { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ link: link }) });
       var j = await r.json();
       if(j && j.ok && j.state){ if(typeof S !== "undefined") S = apiMap(j.state); toast("Link used once. " + fmt(j.request.price) + " paid to " + j.request.shop + ". Link closed."); render(); }
       else toast((j && j.reason) || "Could not use this link.");
