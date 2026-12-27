@@ -42,10 +42,3 @@ async function apiPermit(patch){
   save();
   return s;
 }
-/* load the one-use link redemption layer after the main app script */
-(function(){
-  if(typeof document === "undefined") return;
-  var sc = document.createElement("script");
-  sc.src = "upgrade.js";
-  (document.head || document.documentElement).appendChild(sc);
-})();
