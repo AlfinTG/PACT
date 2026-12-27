@@ -48,13 +48,13 @@
       </div>
       <div class="permit-live">
         <div class="top"><span>Riya's permit, December</span><span class="mono">PACT-RIYA-01</span></div>
-        <div class="amt num">₹250</div>
+        <div class="amt num">₹1,400</div>
         <div class="of">left of ₹2,000</div>
-        <div class="bar"><i style="width:12.5%"></i></div>
-        <div class="live-row"><span>Study lamp, Amazon</span><b class="ok">Paid ₹1,150</b></div>
+        <div class="bar"><i style="width:70%"></i></div>
         <div class="live-row"><span>Notebook set, Stationery</span><b class="ok">Paid ₹600</b></div>
-        <div class="live-row"><span>Headphones, Amazon</span><b class="warn">Needs parent</b></div>
+        <div class="live-row"><span>Study lamp, Amazon</span><b class="warn">Needs parent</b></div>
         <div class="live-row"><span>Gaming mouse, RapidDeals</span><b class="no">Shop not allowed</b></div>
+        <div class="live-row"><span>Headphones, Amazon</span><b class="no">Above cap</b></div>
       </div>
     </div>
   </div>
@@ -148,8 +148,8 @@
         <div class="field"><label>Cap on one buy <span class="num" id="wcap-l">₹1,500</span></label>
           <input id="wcap" type="number" value="1500" min="100" step="100" oninput="wPreview()">
           <div class="hint">No single buy above this, even if Riya asks.</div></div>
-        <div class="field"><label>Auto-approve under <span class="num" id="wauto-l">₹1,200</span></label>
-          <input id="wauto" type="number" value="1200" min="0" step="50" oninput="wPreview()">
+        <div class="field"><label>Auto-approve under <span class="num" id="wauto-l">₹800</span></label>
+          <input id="wauto" type="number" value="800" min="0" step="50" oninput="wPreview()">
           <div class="hint">Below this, paid without asking you.</div></div>
         <div class="btns"><button class="btn ghost" onclick="wStep(1)">Back</button><button class="btn" onclick="wNext(3)">Continue</button></div>
       </div>
@@ -184,5 +184,18 @@
 <script src="data.js"></script>
 <script src="api.js"></script>
 <script src="app.js"></script>
+<script>
+/* honest toast after a parent yes or no on the live server */
+(function(){
+  var oldApprove = window.onApprove;
+  window.onApprove = async function(id){
+    if(!window.API) return oldApprove(id);
+    var s = await apiApprove(id, "yes");
+    var r = s && s.request;
+    if(r) toast(r.status === "paid" ? "Paid. Riya can see it now." : "Not paid. " + r.reason);
+    render();
+  };
+})();
+</script>
 </body>
 </html>
