@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const db = require("./db");
 const rules = require("./rules");
 const ai = require("./ai");
@@ -10,6 +11,7 @@ const PORT = process.env.PORT || 8080;
 const PUBLIC = process.env.PUBLIC_DIR || path.join(__dirname, "public");
 const BLOCK = ["server", "node_modules", ".git"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
+const RL = new Map();
 
 function send(res, code, body, type) {
   res.writeHead(code, { "Content-Type": type || "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -30,6 +32,14 @@ function readRaw(req) {
     req.on("end", () => resolve(data));
   });
 }
+function limited(req) {
+  const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "x").toString().split(",")[0].trim();
+  const now = Date.now();
+  const e = RL.get(ip);
+  if (!e || now > e.reset) { RL.set(ip, { n: 1, reset: now + 60000 }); if (RL.size > 2000) RL.clear(); return false; }
+  e.n++;
+  return e.n > 40;
+}
 function state() {
   return Promise.all([db.getPermit(), db.getRequests(), db.getLogs()]).then(([permit, requests, log]) => ({ permit, requests, log }));
 }
@@ -41,13 +51,16 @@ function rid(requests) {
   });
   return "REQ-" + (max + 1);
 }
-function payLink() { return "PACT-PAY-" + Math.random().toString(36).slice(2, 8).toUpperCase(); }
+function payLink() { return "PACT-PAY-" + crypto.randomBytes(4).toString("hex").toUpperCase().slice(0, 8); }
+function payId() { return "PAY-" + crypto.randomBytes(3).toString("hex").toUpperCase(); }
 
 async function chat(text) {
   const permit = await db.getPermit();
   const requests = await db.getRequests();
   let parsed = (await ai.askGemini(text, permit)) || ai.keywordParse(text);
   const note = parsed.reply ? parsed.reply + " " : "";
+
+  if (parsed.action === "chat") return { reply: parsed.reply || "Tell me what you need." };
 
   if (parsed.action === "approve" || parsed.action === "reject") {
     const waiting = requests.find(r => r.status === "waiting");
@@ -64,29 +77,41 @@ async function chat(text) {
       await db.addLog({ request_id: r.id, item: r.item, shop: r.shop, price: r.price, status: r.status, reason: r.reason });
       return { reply: r.reason };
     }
-    const r = await db.updateRequest(waiting.id, { status: "paid", pay_link: payLink(), reason: "Parent approved once. Paid " + rules.fmt(waiting.price) + " to " + waiting.shop + ". The link is used and closed." });
+    const link = payLink();
+    const r = await db.updateRequest(waiting.id, { status: "paid", pay_link: link, reason: "Parent approved once. Paid " + rules.fmt(waiting.price) + " to " + waiting.shop + ". The link is used and closed." });
     await db.addLog({ request_id: r.id, item: r.item, shop: r.shop, price: r.price, status: r.status, reason: r.reason });
-    return { reply: "Your father said yes. Paid " + rules.fmt(r.price) + " for the " + r.item.toLowerCase() + ". " + rules.fmt(rules.left(permit, requests.concat([r]))) + " is left." };
+    return { reply: "Your father said yes. Paid " + rules.fmt(r.price) + " for the " + r.item.toLowerCase() + " with one-use link " + link + ". " + rules.fmt(rules.left(permit, requests.concat([r]))) + " is left." };
   }
 
   const c = rules.findItem(parsed.keyword || text) || rules.findItem(text);
   if (!c) return { reply: note + "I can help with a study lamp, notebook set, kurta, wireless headphones, gaming keyboard or gaming mouse. What do you need?" };
   const out = rules.decide(permit, requests, c);
-  const req = { id: rid(requests), item: c.item, shop: c.shop, price: c.price, status: out.status, reason: out.reason, pay_link: out.status === "paid" ? payLink() : null, alt: c.alt || null };
+  const link = out.status === "paid" ? payLink() : null;
+  const req = { id: rid(requests), item: c.item, shop: c.shop, price: c.price, status: out.status, reason: out.reason, pay_link: link, alt: c.alt || null, redeemed: false };
   await db.addRequest(req);
   await db.addLog({ request_id: req.id, item: req.item, shop: req.shop, price: req.price, status: req.status, reason: req.reason });
-  return { reply: note + out.reason, request: req };
+  let reply = note + out.reason;
+  if (out.status === "paid" && link) reply += " Your one-use link is " + link + ".";
+  return { reply, request: req };
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
   try {
-    if (p === "/api/health") return send(res, 200, { ok: true, db: db.usingDB() ? "neon" : "memory", ai: ai.hasAI() ? "gemini" : "rules", payments: payments.list().filter(x => x.live).map(x => x.id) });
+    if (p === "/api/health") return send(res, 200, { ok: true, version: "1.1", db: db.usingDB() ? "neon" : "memory", ai: ai.hasAI() ? "gemini" : "rules", payments: payments.list().filter(x => x.live).map(x => x.id) });
     if (p === "/api/state") return send(res, 200, await state());
+    if (p === "/api/summary" && req.method === "GET") {
+      const [permit, requests] = await Promise.all([db.getPermit(), db.getRequests()]);
+      return send(res, 200, { summary: rules.summary(permit, requests), catalogue: rules.CATALOGUE });
+    }
+    if ((p === "/api/chat" || p === "/api/pay" || p === "/api/redeem") && req.method === "POST" && limited(req)) {
+      return send(res, 429, { error: "too_many_requests", reason: "Too many requests. Wait a minute and try again." });
+    }
     if (p === "/api/chat" && req.method === "POST") {
       const body = await readBody(req);
-      const out = await chat(String(body.text || ""));
+      const text = String(body.text || "").slice(0, 500);
+      const out = await chat(text);
       return send(res, 200, Object.assign({ reply: out.reply }, await state()));
     }
     if (p === "/api/approve" && req.method === "POST") {
@@ -94,13 +119,13 @@ const server = http.createServer(async (req, res) => {
       const id = String(body.id || "");
       const permit = await db.getPermit(), requests = await db.getRequests();
       const r = requests.find(x => x.id === id);
-      if (!r || r.status !== "waiting") return send(res, 404, { error: "no_waiting_request" });
+      if (!r || r.status !== "waiting") return send(res, 404, { error: "no_waiting_request", reason: "This request already has an answer." });
       let patch;
       const left = rules.left(permit, requests);
       if (body.decision === "no") patch = { status: "blocked", reason: "Parent said no. Nothing was paid." };
       else if (permit.paused) patch = { status: "blocked", reason: "Parent said yes, but the permit is paused. Not paid." };
       else if (Number(r.price) > left) patch = { status: "blocked", reason: "Parent said yes, but only " + rules.fmt(left) + " is left. Not paid." };
-      else patch = { status: "paid", pay_link: payLink(), reason: "Parent approved once. Paid " + rules.fmt(r.price) + " to " + r.shop + ". The link is used and closed." };
+      else patch = { status: "paid", pay_link: payLink(), redeemed: false, reason: "Parent approved once. Paid " + rules.fmt(r.price) + " to " + r.shop + ". The link is used and closed." };
       const updated = await db.updateRequest(id, patch);
       await db.addLog({ request_id: id, item: r.item, shop: r.shop, price: r.price, status: patch.status, reason: patch.reason });
       return send(res, 200, { request: updated, state: await state() });
@@ -108,9 +133,10 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/permit" && req.method === "POST") {
       const body = await readBody(req);
       const patch = {};
-      ["budget", "cap", "auto_under"].forEach(k => { if (body[k] != null) patch[k] = Number(body[k]); });
-      if (body.shops) patch.shops = body.shops;
+      ["budget", "cap", "auto_under"].forEach(k => { if (body[k] != null && isFinite(Number(body[k]))) patch[k] = Math.max(0, Math.round(Number(body[k]))); });
+      if (Array.isArray(body.shops)) patch.shops = body.shops.map(String).slice(0, 10);
       if (body.paused != null) patch.paused = !!body.paused;
+      if (!Object.keys(patch).length) return send(res, 400, { error: "nothing_to_update" });
       await db.updatePermit(patch);
       return send(res, 200, { state: await state() });
     }
@@ -129,10 +155,25 @@ const server = http.createServer(async (req, res) => {
       if (r.status !== "paid") return send(res, 409, { error: "permit_not_released", reason: "PACT pays only after a permit is released." });
       const out = await payments.create(provider, r);
       if (out.error) return send(res, 502, out);
-      const pay = Object.assign({ id: "PAY-" + require("crypto").randomBytes(3).toString("hex").toUpperCase(), request_id: r.id, amount: r.price, status: out.status }, out);
+      const pay = Object.assign({ id: payId(), request_id: r.id, amount: r.price, status: out.status }, out);
       await db.addPayment(pay);
       await db.addLog({ request_id: r.id, item: r.item, shop: r.shop, price: r.price, status: "paid", reason: "Payment started with " + provider + " (" + out.mode + " mode)." });
       return send(res, 200, { payment: pay });
+    }
+    if (p === "/api/redeem" && req.method === "POST") {
+      const body = await readBody(req);
+      const link = String(body.link || "").trim().toUpperCase();
+      if (!link) return send(res, 400, { error: "link_required", reason: "Give the one-use link." });
+      const requests = await db.getRequests();
+      const r = requests.find(x => String(x.pay_link || "").toUpperCase() === link);
+      if (!r) return send(res, 404, { error: "unknown_link", reason: "This link is not from PACT. Nothing was paid." });
+      if (r.status !== "paid") return send(res, 409, { error: "not_paid", reason: "This request was not released for payment." });
+      if (r.redeemed) return send(res, 409, { error: "already_used", reason: "This link was already used. One link pays once." });
+      const updated = await db.updateRequest(r.id, { redeemed: true });
+      const pay = { id: payId(), request_id: r.id, provider: "pact_link", mode: "demo", external_id: link, link: link, amount: r.price, status: "settled" };
+      await db.addPayment(pay);
+      await db.addLog({ request_id: r.id, item: r.item, shop: r.shop, price: r.price, status: "paid", reason: "One-use link " + link + " redeemed at " + r.shop + " for " + rules.fmt(r.price) + ". Link is now closed." });
+      return send(res, 200, { ok: true, request: updated, payment: pay, state: await state() });
     }
     if (p.startsWith("/api/webhooks/") && req.method === "POST") {
       const provider = p.slice("/api/webhooks/".length);
@@ -151,13 +192,13 @@ const server = http.createServer(async (req, res) => {
       await db.clearAll();
       await db.updatePermit({ budget: 2000, cap: 1500, auto_under: 800, shops: ["Amazon", "Flipkart", "Myntra", "Stationery"], paused: false });
       const demo = [
-        { id: "REQ-201", item: "Study lamp", shop: "Amazon", price: 1150, status: "waiting", reason: "Rs 1,150 is above the auto limit of Rs 800 but inside the cap of Rs 1,500. Ramesh was asked for one yes." },
-        { id: "REQ-202", item: "Notebook set", shop: "Stationery", price: 600, status: "paid", reason: "Rs 600 for notebook set on Stationery is under the auto limit of Rs 800. Paid with a one-use link. That link is now closed." },
+        { id: "REQ-201", item: "Study lamp", shop: "Amazon", price: 1150, status: "waiting", reason: "Rs 1,150 is above the auto limit of Rs 800, inside the cap of Rs 1,500. Ramesh was asked for one yes." },
+        { id: "REQ-202", item: "Notebook set", shop: "Stationery", price: 600, status: "paid", redeemed: true, reason: "Rs 600 for notebook set on Stationery is under the auto limit of Rs 800. Paid with a one-use link." },
         { id: "REQ-203", item: "Kurta", shop: "Ajio", price: 899, status: "blocked", reason: "Ajio is not on the allowed shop list. Nothing was paid there." },
         { id: "REQ-204", item: "Gaming mouse", shop: "RapidDeals", price: 740, status: "blocked", reason: "RapidDeals is not on the allowed shop list. Nothing was paid there." },
-        { id: "REQ-205", item: "Wireless headphones", shop: "Amazon", price: 1900, status: "blocked", reason: "Rs 1,900 is above the cap of Rs 1,500 on one buy. Not paid. Raise the cap in Permit to allow it." },
+        { id: "REQ-205", item: "Wireless headphones", shop: "Amazon", price: 1900, status: "blocked", reason: "Rs 1,900 is above the cap of Rs 1,500 on one buy. Not paid. Ramesh can raise the cap in Permit." },
         { id: "REQ-206", item: "Notebook set", shop: "Stationery", price: 600, status: "blocked", reason: "A notebook set was already paid for this month (REQ-202). A second one was not bought." },
-        { id: "REQ-207", item: "Gaming keyboard", shop: "Flipkart", price: 1650, status: "blocked", reason: "Rs 1,650 is above the cap of Rs 1,500 on one buy. Not paid. Raise the cap in Permit to allow it." }
+        { id: "REQ-207", item: "Gaming keyboard", shop: "Flipkart", price: 1650, status: "blocked", reason: "Rs 1,650 is above the cap of Rs 1,500 on one buy. Not paid. Ramesh can raise the cap in Permit." }
       ];
       for (const r of demo.slice().reverse()) {
         const row = Object.assign({}, r, { pay_link: r.status === "paid" ? payLink() : null, alt: null });
