@@ -12,6 +12,11 @@ const PUBLIC = process.env.PUBLIC_DIR || path.join(__dirname, "public");
 const BLOCK = ["server", "node_modules", ".git"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
 const RL = new Map();
+const CORS = (process.env.CORS_ORIGINS || "*").split(",").map(x => x.trim()).filter(Boolean);
+function corsOrigin(origin) {
+  if (CORS.includes("*")) return "*";
+  return CORS.includes(origin) ? origin : CORS[0] || "null";
+}
 
 function send(res, code, body, type) {
   res.writeHead(code, { "Content-Type": type || "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -98,6 +103,13 @@ async function chat(text) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
+  if (req.headers.origin) {
+    res.setHeader("Access-Control-Allow-Origin", corsOrigin(req.headers.origin));
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  }
+  if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   try {
     if (p === "/api/health") return send(res, 200, { ok: true, version: "1.1", db: db.usingDB() ? "neon" : "memory", ai: ai.hasAI() ? "gemini" : "rules", payments: payments.list().filter(x => x.live).map(x => x.id) });
     if (p === "/api/state") return send(res, 200, await state());
