@@ -1,0 +1,75 @@
+/* PACT craft layer: human feel for login, tabs, settings and motion */
+@keyframes pactIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pactPop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pactShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes pactRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pactSlide{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+
+#s-login .box{animation:pactPop .28s ease both;padding:30px}
+#s-login .box h1{letter-spacing:-0.025em}
+.role{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;position:relative}
+.role:hover{transform:translateY(-2px);box-shadow:0 18px 34px -26px rgba(26,11,46,.5)}
+.role:active{transform:scale(.985)}
+.role .av{transition:transform .2s ease}
+.role:hover .av{transform:rotate(-4deg) scale(1.05)}
+.role .go{margin-left:auto;font-size:12px;font-weight:700;color:var(--main);background:#F1ECF8;border-radius:999px;padding:6px 11px;white-space:nowrap}
+.access .row2{align-items:center}
+.access .use{margin-left:6px;border:0;background:#3A1C4F;color:#fff;font:inherit;font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer}
+.access .use:hover{background:#1A0B2E}
+.access .use:active{transform:scale(.97)}
+.auth-err{min-height:18px}
+.auth-err.show{animation:pactShake .34s ease}
+.auth-code input.shake{animation:pactShake .34s ease;border-color:var(--red)}
+.auth-code input{letter-spacing:.35em;text-align:center;font-weight:700;font-size:20px}
+#auth-code .btn.green{margin-top:4px}
+.back-link{cursor:pointer}
+
+#view{animation:pactSlide .22s ease both}
+.side nav{position:relative}
+.navbtn{position:relative;transition:background .18s ease,color .18s ease,padding-left .18s ease}
+.navbtn.on{padding-left:16px}
+.navbtn.on:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:#D9F76B;animation:pactIn .2s ease both}
+.navbtn:active{transform:scale(.98)}
+.mobilebar button{transition:background .18s ease,color .18s ease,transform .12s ease}
+.mobilebar button:active{transform:scale(.94)}
+.mobilebar button.on{font-weight:800;box-shadow:inset 0 -2px 0 #3A1C4F}
+
+.pact-preview{margin:4px 0 16px;padding:14px 16px;border-radius:16px;background:#F7F4FC;border:1px solid #E6DDF2;font-size:14.5px;line-height:1.5;color:var(--body);animation:pactIn .2s ease both}
+.pact-preview b{color:var(--ink)}
+.pact-preview .row{display:flex;gap:8px;align-items:baseline}
+.pact-preview .dotmark{width:7px;height:7px;border-radius:50%;background:#3A1C4F;flex:none;transform:translateY(6px)}
+.pact-preview .warn{color:#8A5200;font-weight:600}
+.pact-preview .bad{color:var(--red);font-weight:600}
+.pact-dirty{display:none;margin-left:10px;font-size:12.5px;font-weight:700;color:#8A5200;background:#FFF4D6;border-radius:999px;padding:4px 10px}
+.pact-dirty.on{display:inline-block;animation:pactIn .18s ease both}
+.field input[type=number]{font-variant-numeric:tabular-nums;font-weight:650;transition:border-color .15s ease,box-shadow .15s ease}
+.chip,.switch,.btn{transition:transform .12s ease,background .16s ease,border-color .16s ease,filter .16s ease,box-shadow .16s ease}
+.chip:active{transform:scale(.95)}
+.btn:active{transform:scale(.975)}
+.switch{transition:background .2s ease}
+.switch i{transition:transform .2s cubic-bezier(.5,1.6,.4,1)}
+.switch.on i{transform:translateX(18px)}
+
+.card,.tk,.lg-row{transition:box-shadow .18s ease,border-color .18s ease,background .16s ease}
+.card:hover{border-color:rgba(58,28,79,.14)}
+.req-card{animation:pactIn .22s ease both}
+.lg-row{animation:pactIn .2s ease both}
+.msg{animation:pactRise .22s ease both}
+.tk:active{background:#FAF8FD}
+.linkrow code{transition:background .15s ease}
+.linkrow code.pact-hit{background:#E4FF86}
+
+.nav{position:sticky;top:0;z-index:30;transition:background .2s ease,box-shadow .2s ease,padding .2s ease}
+.nav.stuck{background:rgba(247,245,251,.86);backdrop-filter:blur(14px);box-shadow:0 10px 30px -24px rgba(26,11,46,.5)}
+.pact-reveal{opacity:0}
+.pact-reveal.in{animation:pactRise .5s cubic-bezier(.2,.7,.2,1) both}
+.sect h2{max-width:22ch}
+.tile b{letter-spacing:-0.01em}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .pact-reveal{opacity:1}
+}
+@media (max-width:900px){
+  #s-login .box{padding:22px}
+  .role .go{display:none}
+}
