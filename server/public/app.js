@@ -1,3 +1,10 @@
+(function () {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="16" fill="#C9F2B2"/><circle cx="58" cy="32" r="10" fill="#252A78"/><path d="M22 32 l8 9 l14 -18" fill="none" stroke="#0E102E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const l = document.createElement("link");
+  l.rel = "icon"; l.type = "image/svg+xml";
+  l.href = "data:image/svg+xml," + encodeURIComponent(svg);
+  document.head.appendChild(l);
+})();
 const NAV = [
   { id:"overview", label:"Overview" },
   { id:"assistant", label:"Assistant" },
@@ -111,7 +118,6 @@ function enterApp(){
   el("side-who").textContent = (ME === "parent" ? "Ramesh, parent" : "Riya, student") + " · " + S.permit.id;
   el("nav").innerHTML = NAV.map(n => '<button class="navbtn" id="nav-' + n.id + '" onclick="setView(\'' + n.id + '\')">' + n.label + '<span class="dot" id="dot-' + n.id + '"></span></button>').join("");
   el("mobilebar").innerHTML = ["overview","assistant","requests","permit","log"].map(id => {
-    const n = NAV.find(x => x.id === id);
     return '<button id="mob-' + id + '" onclick="setView(\'' + id + '\')">' + (id === "overview" ? "Home" : (id === "assistant" ? "Chat" : (id === "requests" ? "Requests" : (id === "permit" ? "Permit" : "Log")))) + '</button>';
   }).join("");
   show("s-app");
@@ -140,6 +146,7 @@ function tagHTML(st){
 function reqCard(r, actions){
   let h = '<div class="card"><div class="row"><div><div class="item">' + r.item + '</div><div class="meta mono">' + r.id + ' · ' + fmt(r.price) + ' at ' + r.shop + ' · ' + r.at + '</div></div>' + tagHTML(r.status) + '</div><div class="why">' + r.reason + '</div>';
   if(r.status === "paid" && r.link) h += '<div class="meta mono" style="margin-top:8px">Link ' + r.link + ' · used, closed</div>';
+  if(r.status === "paid") h += '<div class="pay-row"><span class="meta">Pay with</span><button onclick="payWith(\'' + r.id + '\',\'razorpay\')">Razorpay</button><button onclick="payWith(\'' + r.id + '\',\'stripe\')">Stripe</button><button onclick="payWith(\'' + r.id + '\',\'wallet\')">UPI wallet</button></div>';
   if(r.status === "waiting" && actions && ME === "parent") h += '<div class="btns"><button class="btn green" onclick="onApprove(\'' + r.id + '\')">Approve once</button><button class="btn danger" onclick="onReject(\'' + r.id + '\')">Reject</button></div>';
   if(r.status === "waiting" && r.alt) h += '<div class="meta" style="margin-top:8px">A cheaper option: ' + r.alt + '</div>';
   return h + '</div>';
@@ -157,6 +164,17 @@ async function onReject(id){
   if(!r) return;
   toast("Rejected. Nothing was paid.");
   render();
+}
+async function payWith(id, provider){
+  if(!API){ toast("This is the offline demo. Payments are simulated."); return; }
+  const name = provider === "wallet" ? "UPI wallet" : provider;
+  toast("Starting " + name + " payment...");
+  try {
+    const r = await fetch("/api/pay", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ request_id:id, provider }) });
+    const j = await r.json();
+    if(j && j.payment){ toast(j.payment.mode === "live" ? "Payment started with " + name + "." : "Demo payment with " + name + " started. No real money moved."); render(); }
+    else toast("Could not start the payment. Check the keys on the server.");
+  } catch(e){ toast("Could not reach the payment server."); }
 }
 function setPaused(v){
   if(API){ apiPermit({ paused:v }).then(() => { toast(v ? "Permit paused. The assistant will stop paying." : "Permit resumed."); render(); }); return; }
@@ -209,7 +227,7 @@ function renderAssistant(){
   let h = '<div class="chat" id="chat">' + S.chat.map(m => '<div class="msg ' + m.who + '">' + m.text + '</div>').join("") + '</div>'
     + '<div class="sugg">' + ["study lamp","notebook set","kurta","headphones","gaming mouse"].map(s => '<button class="chip" onclick="quick(\'' + s + '\')">' + s + '</button>').join("") + '</div>'
     + '<div class="composer"><input id="inp" type="text" placeholder="Ask for something, or say approve or no" autocomplete="off" onkeydown="if(event.key===\'Enter\')sendMsg()"><button class="btn green" onclick="sendMsg()">Send</button></div>'
-    + '<div class="note">Showcase build. Payments are simulated and no real money moves. The assistant runs on clear rules on this page.</div>';
+    + '<div class="note">Every request is checked against the permit rules. Payments are simulated until a payment partner key is added.</div>';
   el("view").innerHTML = h;
   const c = el("chat"); c.scrollTop = c.scrollHeight;
 }
