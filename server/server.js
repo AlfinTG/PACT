@@ -66,11 +66,12 @@ function cleanTitle(t) {
     .replace(/\b(under|below|less than|max|within|budget|upto|up to)\s*(rs\.?|₹)?\s*\d{2,5}/g, " ")
     .replace(/\b(from|on|at)\s+(amazon|flipkart|myntra|stationery|rapiddeals)\b/g, " ")
     .replace(/\bfor\s+(my|the|our)\b/g, " ")
-    .replace(/^(a|an|the|some|one)\s+/i, " ")
-    .replace(/\b\d+\s*(x|pcs?|pieces?|sets?|packs?)?\b/g, " ")
+    .trim()
+    .replace(/^(a|an|the|some|one)\s+/i, "")
+    .replace(/\b\d+\s*(x|pcs?|pieces?|sets?|packs?|kg|g|ml|l)?\b/g, " ")
     .replace(/[^a-z0-9\s&()-]/g, " ").replace(/\s+/g, " ").trim();
   if (!s) s = "custom item";
-  return s.split(" ").slice(0, 5).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  return s.trim().split(" ").filter(Boolean).slice(0, 5).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
 
 function infoReply(permit, requests) {
@@ -85,7 +86,7 @@ function infoReply(permit, requests) {
 async function chat(text, history) {
   const permit = await db.getPermit();
   const requests = await db.getRequests();
-  let parsed = (await ai.askGemini(text, permit, requests, history)) || ai.keywordParse(text);
+  let parsed = (await ai.askGemini(text, permit, requests, history)) || ai.keywordParse(text, history);
   const note = parsed.reply ? parsed.reply + " " : "";
 
   if (parsed.action === "chat") return { reply: parsed.reply || "Tell me what you need." };
@@ -121,15 +122,15 @@ async function chat(text, history) {
   if (c) {
     entry = { item: qty > 1 ? c.item + " \u00d7" + qty : c.item, shop: c.shop, price: Number(c.price) * qty };
   } else {
-    // Custom request: the AI read the item and gave a realistic Indian price.
+    // Custom request: the assistant read the item and gave a realistic Indian price.
     let title = parsed.item ? cleanTitle(parsed.item) : cleanTitle(text);
     if (!title || title.toLowerCase() === "Custom Item") title = cleanTitle(text);
     estimated = true;
-    let unit = Math.round(Number(parsed.price_guess) || 0);
+    let unit = Math.round(Number(parsed.price_guess) || 0) || rules.guessPrice(title);
     if (unit <= 0) unit = maxPrice > 0 ? maxPrice : 250;
     unit = Math.max(20, Math.min(50000, unit));
     const shop = parsed.shop || rules.defaultShop(title, permit);
-    entry = { item: qty > 1 ? title + " \u00d7" + qty : title, shop, price: unit, alt: "Estimated price by AI. " + permit.parent + " confirms before paying." };
+    entry = { item: qty > 1 ? title + " \u00d7" + qty : title, shop, price: unit, alt: "Estimated price. " + permit.parent + " confirms before paying." };
   }
   const out = rules.decide(permit, requests, entry, { estimated, max_price: maxPrice });
   const link = out.status === "paid" ? payLink() : null;
