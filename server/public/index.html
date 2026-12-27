@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PACT — a permit for AI agents that spend</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="splash.css">
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<div id="splash" onclick="endSplash()" aria-label="PACT">
+  <div class="sp-inner">
+    <svg class="sp-mark" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true">
+      <rect class="sp-box" x="4" y="4" width="56" height="56" rx="16" fill="none" stroke="#37C79A" stroke-width="4"/>
+      <path class="sp-tick" d="M19 33 L28 42 L46 22" fill="none" stroke="#EEF3F7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="sp-word"><span>P</span><span>A</span><span>C</span><span>T</span></div>
+    <div class="sp-tag">Permission And Consent Token</div>
+    <div class="sp-line"></div>
+  </div>
+</div>
+
+<section id="s-landing" class="screen on">
+  <div class="wrap">
+    <div class="nav">
+      <div class="logo"><span class="mark">P</span>PACT</div>
+      <div class="nav-r">
+        <a class="hide-m" href="#problem">Problem</a>
+        <a class="hide-m" href="#how">How it works</a>
+        <a class="hide-m" href="#who">Who uses it</a>
+        <button class="btn sm" onclick="openApp()">Open the app</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>Let the agent shop. You hold the permit.</h1>
+        <p>PACT is a spend permit for AI shopping agents. A parent sets a budget and rules. The AI assistant asks. PACT pays inside the rules, or asks the parent for a yes.</p>
+        <div class="cta">
+          <button class="btn green" onclick="openApp()">Open PACT</button>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+        <small>No card details reach the agent. One link, one use. Every answer gets a reason.</small>
+      </div>
+      <div class="permit-live">
+        <div class="top"><span>Riya's permit, December</span><span class="mono">PACT-RIYA-01</span></div>
+        <div class="amt num">₹2,000</div>
+        <div class="of">budget left of ₹2,000</div>
+        <div class="bar"><i id="lp-bar" style="width:100%"></i></div>
+        <div class="live-row"><span>Study lamp, Amazon</span><b class="ok">Paid ₹1,150</b></div>
+        <div class="live-row"><span>Notebook set, Stationery</span><b class="ok">Paid ₹600</b></div>
+        <div class="live-row"><span>Headphones, Amazon</span><b class="warn">Needs parent</b></div>
+        <div class="live-row"><span>Gaming mouse, RapidDeals</span><b class="no">Shop not allowed</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect" id="problem"><div class="wrap">
+    <h2>The agent can pay. Control is the missing part.</h2>
+    <p class="lead">In December 2026, India's IT ministry asked who pays when an AI agent spends beyond its authority. It named agent identity, revocable permissions and action logs. PACT is that, built as a product.</p>
+    <div class="stats">
+      <div class="stat"><div class="n num">59%</div><div class="d">of users still want to approve every purchase an AI assistant makes. 2026 survey, reported by YourStory on 23 Dec 2026.</div></div>
+      <div class="stat"><div class="n">Q9</div><div class="d">MeitY's AI consultation, 24 Dec 2026, asks who pays when an agent overspends.</div></div>
+      <div class="stat"><div class="n num">₹2,000</div><div class="d">A typical hostel student's monthly money from parents. A ₹600 notebook set should not need a phone call home.</div></div>
+    </div>
+  </div></div>
+
+  <div class="sect" id="how"><div class="wrap">
+    <h2>One permit. Five seconds.</h2>
+    <p class="lead">The agent never gets a card, a PIN or bank details. It only carries a permit ID.</p>
+    <div class="cols4">
+      <div class="tile"><b>Set the permit</b><span>Budget, allowed shops, a cap per buy and an auto-approve limit.</span></div>
+      <div class="tile"><b>The agent asks</b><span>"Study lamp, Amazon, ₹1,150." One line, no form.</span></div>
+      <div class="tile"><b>PACT decides</b><span>Inside the rules: paid with a one-use link. Above the limit: the parent is asked once.</span></div>
+      <div class="tile"><b>One use, then closed</b><span>The link works once. Every yes and no goes in the log with a reason.</span></div>
+    </div>
+  </div></div>
+
+  <div class="sect" id="who"><div class="wrap">
+    <h2>Built for four kinds of people</h2>
+    <div class="cols4">
+      <div class="tile"><b>Parents</b><span>Fund a hostel student without handing an AI your card. You keep the last word on big buys.</span></div>
+      <div class="tile"><b>Students</b><span>Ask for a study lamp in one line. Small buys go through without calling home.</span></div>
+      <div class="tile"><b>Hostels and colleges</b><span>One warden dashboard, many permits. Every spend visible, every permit stoppable in one tap.</span></div>
+      <div class="tile"><b>Shop owners</b><span>Let a buying agent order stock on a fixed budget, with one exact link per order.</span></div>
+    </div>
+  </div></div>
+
+  <div class="sect"><div class="wrap">
+    <h2>Simple pricing</h2>
+    <p class="lead">PACT never holds your money. Payment goes through the payment gateway straight to the shop. So there is no float and no lending licence.</p>
+    <div class="cols3">
+      <div class="tile"><span>Parents</span><div class="price-t num">₹49 <span style="font-size:14px;font-weight:600;color:var(--muted)">/ month</span></div><span>Up to 4 students, instant revoke, monthly statement. One permit is free.</span></div>
+      <div class="tile"><span>Agent builders</span><div class="price-t num">₹499 <span style="font-size:14px;font-weight:600;color:var(--muted)">/ month</span></div><span>Permit API: any shopping agent asks PACT before it pays, up to 5,000 checks.</span></div>
+      <div class="tile"><span>Hostels and colleges</span><div class="price-t num">₹25 <span style="font-size:14px;font-weight:600;color:var(--muted)">/ student</span></div><span>Bulk permits, one warden dashboard, a monthly record per student.</span></div>
+    </div>
+    <div style="margin-top:28px"><button class="btn green" onclick="openApp()">Start with a permit</button></div>
+  </div></div>
+  <div class="foot"><div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>PACT — Permission And Consent Token. Merry Hacks 2026, Indore.</span><span>Showcase build. Payments are simulated.</span></div></div>
+</section>
+
+<section id="s-login" class="screen">
+  <div class="center"><div class="box">
+    <div class="logo"><span class="mark">P</span>PACT</div>
+    <div id="auth-pick">
+      <h1>Sign in to PACT</h1>
+      <p class="sub">Choose your account. We will ask for your 4-digit code.</p>
+      <button class="role" onclick="pickRole('parent')"><span class="av">R</span><span><b>Ramesh Kumar</b><span>Parent · sets the permit and approves big buys</span></span></button>
+      <button class="role" onclick="pickRole('student')"><span class="av g">R</span><span><b>Riya Kumar</b><span>Student · asks the assistant for things she needs</span></span></button>
+    </div>
+    <div id="auth-code" class="hide">
+      <h1 id="auth-title">Enter your code</h1>
+      <p class="sub" id="auth-sub">Sent to your phone ending 6133.</p>
+      <div class="auth-code"><input id="auth-input" type="text" inputmode="numeric" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')verifyCode()"></div>
+      <div class="auth-err" id="auth-err"></div>
+      <button class="btn green block" onclick="verifyCode()">Sign in</button>
+      <a class="back-link" onclick="backToPick()">Use another account</a>
+    </div>
+    <div class="access">
+      <div class="t">SHOWCASE ACCESS</div>
+      <div class="row2"><span>Parent · Ramesh Kumar</span><span class="cid copy" onclick="copyText('PACT-P-1200',this)">ID PACT-P · code 1200</span></div>
+      <div class="row2"><span>Student · Riya Kumar</span><span class="cid copy" onclick="copyText('PACT-S-4821',this)">ID PACT-S · code 4821</span></div>
+    </div>
+    <a class="back-link" onclick="show('s-landing')">Back to home</a>
+  </div></div>
+</section>
+
+<section id="s-onboarding" class="screen">
+  <div class="center"><div class="box" style="max-width:520px">
+    <div class="logo"><span class="mark">P</span>PACT</div>
+    <div class="wizard" style="margin-top:16px">
+      <div class="steps-bar"><i id="wbar1" class="on"></i><i id="wbar2"></i><i id="wbar3"></i></div>
+      <div id="wstep1">
+        <h2>Set Riya's budget</h2>
+        <p class="sub">Money for the month. She can ask for things until this runs out.</p>
+        <div class="field"><label>Monthly budget <span class="num" id="wbudget-l">₹2,000</span></label>
+          <input id="wbudget" type="number" value="2000" min="200" step="100" oninput="wPreview()">
+          <div class="hint">Typical hostel student gets ₹2,000 a month.</div></div>
+        <button class="btn block" onclick="wNext(2)">Continue</button>
+      </div>
+      <div id="wstep2" class="hide">
+        <h2>Set the guard rails</h2>
+        <p class="sub">The assistant pays alone under the auto limit. Above it, it asks you.</p>
+        <div class="field"><label>Cap on one buy <span class="num" id="wcap-l">₹1,500</span></label>
+          <input id="wcap" type="number" value="1500" min="100" step="100" oninput="wPreview()">
+          <div class="hint">No single buy above this, even if Riya asks.</div></div>
+        <div class="field"><label>Auto-approve under <span class="num" id="wauto-l">₹1,200</span></label>
+          <input id="wauto" type="number" value="1200" min="0" step="50" oninput="wPreview()">
+          <div class="hint">Below this, paid without asking you.</div></div>
+        <div class="btns"><button class="btn ghost" onclick="wStep(1)">Back</button><button class="btn" onclick="wNext(3)">Continue</button></div>
+      </div>
+      <div id="wstep3" class="hide">
+        <h2>Pick the shops</h2>
+        <p class="sub">Any shop not picked is blocked with a clear reason.</p>
+        <div class="chips" id="wshops"></div>
+        <div class="btns" style="margin-top:20px"><button class="btn ghost" onclick="wStep(2)">Back</button><button class="btn green" onclick="createPermit()">Create permit</button></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="s-app" class="screen">
+  <div class="shell">
+    <aside class="side">
+      <div class="logo" onclick="goHome()" style="cursor:pointer" title="Back to homepage"><span class="mark">P</span>PACT</div>
+      <div class="who" id="side-who">Signed in</div>
+      <nav id="nav"></nav>
+      <button class="out" onclick="signOut()">Sign out</button>
+    </aside>
+    <div class="main">
+      <div class="top"><h1 id="page-title">Overview</h1><span class="when" id="when"></span></div>
+      <div class="banner" id="pause-banner"><span>Permit is paused. The assistant will not pay anything.</span><button class="btn sm" onclick="resumeFromBanner()">Resume</button></div>
+      <div id="view"></div>
+    </div>
+  </div>
+  <div class="mobilebar" id="mobilebar"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
