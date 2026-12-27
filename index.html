@@ -17,12 +17,12 @@
     <button id="tab-permit" onclick="show('permit')">Permit</button>
     <button id="tab-log" onclick="show('log')">Log</button>
   </div>
-
   <section id="view-home">
     <div class="money">
       <div><div class="lab">Riya's permit, December</div><div class="amt" id="left">₹2,000</div></div>
       <div class="sub">left of ₹2,000<br>cap ₹1,500 per buy<br>auto under ₹1,200</div>
     </div>
+    <div class="meta" id="summary" style="margin:0 0 12px"></div>
     <div id="pending"></div>
     <div id="last"></div>
     <div class="chat" id="chat"></div>
@@ -35,7 +35,6 @@
     </div>
     <div class="notice">Demo assistant, scripted. Payments are simulated and no real money moves.</div>
   </section>
-
   <section id="view-permit" class="hidden">
     <h1>Riya's permit</h1>
     <p class="meta">Set once. The assistant follows these rules for every request.</p>
@@ -49,17 +48,17 @@
       <input id="auto" type="number" value="1200" min="0" step="50" onchange="setAuto(this.value)">
       <div class="meta" style="margin-top:8px">Below this, the assistant decides and pays alone. Above it, your parent is asked.</div>
     </div>
+    <div class="btns" style="margin-bottom:4px"><button class="btn" id="pausebtn" onclick="togglePause()">Pause permit</button></div>
+    <div class="meta" style="margin-top:8px" id="pausetip">Paused means the assistant will not pay anything until you resume.</div>
     <h2>Requests</h2>
     <div id="requests"></div>
   </section>
-
   <section id="view-log" class="hidden">
     <h1>Decision log</h1>
     <p class="meta">Every request, every answer, every reason. This is the record a parent or a judge can read.</p>
     <div class="card"><div class="log" id="log-body"></div></div>
   </section>
 </div>
-
 <div class="bar"><div class="barin">
   <input id="in" type="text" placeholder="Ask for something, or say approve or no" autocomplete="off" onkeydown="if(event.key==='Enter')send()">
   <button class="btn" onclick="send()">Send</button>

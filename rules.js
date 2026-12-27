@@ -18,7 +18,9 @@ function findItem(t){
 function decide(c){
   const r = { id:"REQ-"+Math.floor(1000+Math.random()*9000), item:c.item, shop:c.shop, price:c.price, at:now(), status:"new", reason:"" };
   const already = S.requests.some(x=>x.item===r.item && x.status==="paid");
-  if(!SHOPS.includes(r.shop)){
+  if(S.paused){
+    r.status="blocked"; r.reason="The permit is paused, so I did not pay. Resume it in the Permit tab.";
+  } else if(!SHOPS.includes(r.shop)){
     r.status="blocked"; r.reason=r.shop+" is not on your allowed shop list, so I did not pay.";
   } else if(already){
     r.status="blocked"; r.reason="You already bought this item this month. I stopped a second one.";
