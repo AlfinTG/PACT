@@ -26,7 +26,7 @@ async function apiBoot(){
 async function apiChat(text){
   const res = await fetch("/api/chat", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ text }) });
   const s = await res.json();
-  if(!res.ok || !s || s.error) return (s && (s.reason || s.error === "too_many_requests" ? s.reason : "")) || "The server is busy. Try again in a moment.";
+  if(!res.ok || !s || s.error) return (s && s.reason) || "The server is busy. Try again in a moment.";
   S = apiMap(s); save();
   return s.reply || "Done.";
 }
@@ -42,3 +42,10 @@ async function apiPermit(patch){
   save();
   return s;
 }
+/* load the one-use link redemption layer after the main app script */
+(function(){
+  if(typeof document === "undefined") return;
+  var sc = document.createElement("script");
+  sc.src = "upgrade.js";
+  (document.head || document.documentElement).appendChild(sc);
+})();
