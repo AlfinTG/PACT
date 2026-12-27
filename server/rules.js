@@ -41,24 +41,76 @@ const SHOPS = ["Amazon", "Flipkart", "Myntra", "Stationery", "RapidDeals"];
 
 function fmt(n) { return "Rs " + Number(n).toLocaleString("en-IN"); }
 
-// Match a catalogue item from free text. Longer and more specific names win.
+// Match a catalogue item from free text. Clear aliases first, then exact words.
 function findItem(text) {
-  const t = String(text || "").toLowerCase().replace(/[^a-z0-9\s()-]/g, " ");
-  if (!t.trim()) return null;
+  const t = " " + String(text || "").toLowerCase().replace(/[^a-z0-9\s-]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim() + " ";
+  if (t.trim().length < 2) return null;
+  const has = re => re.test(t);
+  if (has(/mouse pad/)) return CATALOGUE.find(c => c.item === "Mouse pad");
+  if (has(/\b(mouse)\b/)) return CATALOGUE.find(c => c.item === "Gaming mouse");
+  if (has(/\b(keyboard)\b/)) return CATALOGUE.find(c => c.item === "Gaming keyboard");
+  if (has(/wireless\s+(headphone|earphone|earbud)|headphone|headset/)) return CATALOGUE.find(c => c.item === "Wireless headphones");
+  if (has(/earphone|earbud|wired/)) return CATALOGUE.find(c => c.item === "Wired earphones");
+  if (has(/notebook|note book|register/)) return CATALOGUE.find(c => c.item === "Notebook set");
+  if (has(/\b(kurta|kurti)\b/)) return CATALOGUE.find(c => c.item === "Kurta");
+  if (has(/\b(lamp|table light|study light|desk light)\b/)) return CATALOGUE.find(c => c.item === "Study lamp");
+  if (has(/umbrella|rain coat|raincoat/)) return CATALOGUE.find(c => c.item === "Umbrella");
+  if (has(/water bottle|bottle/)) return CATALOGUE.find(c => c.item === "Steel water bottle");
+  if (has(/power ?bank/)) return CATALOGUE.find(c => c.item === "Power bank");
+  if (has(/usb|type c|charger/)) return CATALOGUE.find(c => c.item === "USB-C charger");
+  if (has(/backpack|bag\b/)) return CATALOGUE.find(c => c.item === "Backpack");
+  if (has(/alarm clock|clock/)) return CATALOGUE.find(c => c.item === "Alarm clock");
+  if (has(/extension|extension board|power strip|plug board/)) return CATALOGUE.find(c => c.item === "Extension board");
+  if (has(/phone stand|mobile stand/)) return CATALOGUE.find(c => c.item === "Phone stand");
+  if (has(/desk fan|table fan/)) return CATALOGUE.find(c => c.item === "Desk fan");
+  if (has(/geometry box|compass box/)) return CATALOGUE.find(c => c.item === "Geometry box");
+  if (has(/bedsheet|bed sheet/)) return CATALOGUE.find(c => c.item === "Bedsheet");
+  if (has(/hanger/)) return CATALOGUE.find(c => c.item === "Hangers (pack of 6)");
+  if (has(/slipper|chappal|flip flop/)) return CATALOGUE.find(c => c.item === "House slippers");
+  if (has(/t shirt|tshirt|tee\b/)) return CATALOGUE.find(c => c.item === "T-shirt");
+  if (has(/\bsocks?\b/)) return CATALOGUE.find(c => c.item === "Socks (pack of 3)");
+  if (has(/\btowel\b/)) return CATALOGUE.find(c => c.item === "Towel");
+  if (has(/\bcap\b/)) return CATALOGUE.find(c => c.item === "Cap");
+  if (has(/gel pen|\bpen\b|pens\b/)) return CATALOGUE.find(c => c.item === "Gel pens (pack of 5)");
+  if (has(/highlighter/)) return CATALOGUE.find(c => c.item === "Highlighter set");
+  if (has(/sticky note|post it/)) return CATALOGUE.find(c => c.item === "Sticky notes");
+  if (has(/answer pad|exam pad|answer sheet/)) return CATALOGUE.find(c => c.item === "Exam answer pads");
+  if (has(/drawing book|sketch book/)) return CATALOGUE.find(c => c.item === "Drawing book");
+  if (has(/\bstapler\b/)) return CATALOGUE.find(c => c.item === "Stapler");
+  if (has(/calculator/)) return CATALOGUE.find(c => c.item === "Scientific calculator");
+  if (has(/\bfolder\b|file cover/)) return CATALOGUE.find(c => c.item === "File folder");
+  if (has(/printed notes|notes\b|photocopy/)) return CATALOGUE.find(c => c.item === "Printed notes");
+  if (has(/lab coat|apron/)) return CATALOGUE.find(c => c.item === "Lab coat");
+  if (has(/id card|id holder/)) return CATALOGUE.find(c => c.item === "ID card holder");
+  if (has(/correction/)) return CATALOGUE.find(c => c.item === "Correction pen");
   let best = null, bestScore = 0;
+  const low = t.trim();
   for (const c of CATALOGUE) {
     const base = c.item.toLowerCase().replace(/\(.*?\)/g, "").trim();
     let score = 0;
-    if (t.includes(base)) score += 10 + base.length;
+    if (low.includes(base)) score += 10 + base.length;
     else {
       const words = base.split(/\s+/).filter(w => w.length > 2);
-      const hits = words.filter(w => t.includes(w) || t.includes(w.replace(/s$/, ""))).length;
-      if (hits) score += hits * 2 + 4;
-      if (words.length && hits === words.length) score += 4;
+      const hits = words.filter(w => low.includes(w) || low.includes(w.replace(/s$/, ""))).length;
+      if (words.length > 1 && hits === words.length) score += hits * 3 + 4;
     }
     if (score > bestScore) { best = c; bestScore = score; }
   }
-  return bestScore >= 5 ? best : null;
+  return bestScore >= 8 ? best : null;
+}
+
+// Rough Indian price for items outside the catalogue. Used only when the LLM gives no price.
+const GUESS = [
+  [/bucket|mug|cup\b/, 199], [/phone cover|mobile cover|phone case/, 199], [/protein|whey/, 1499],
+  [/toothpaste|tooth ?brush/, 99], [/soap|detergent|shampoo|conditioner/, 149], [/mirror/, 199],
+  [/\block\b/, 249], [/screwdriver|tool ?kit/, 399], [/tiffin|lunch box/, 399], [/broom|dustbin|dust pan/, 199],
+  [/bedsheet|pillow cover/, 599], [/charger cable|cable\b/, 249], [/earbuds?|tws/, 1199],
+  [/snacks|chips|biscuit|maggi|noodles|coffee|tea\b/, 120], [/crepe|stationery set/, 199]
+];
+function guessPrice(item) {
+  const t = String(item || "").toLowerCase();
+  for (const [re, p] of GUESS) if (re.test(t)) return p;
+  return 0;
 }
 
 // Pick the shop when the student does not name one.
@@ -88,7 +140,7 @@ function decide(permit, requests, c, opts) {
   if (Number(c.price) > Number(permit.cap)) return { status: "blocked", reason: label + " costs " + fmt(c.price) + ", above the cap of " + fmt(permit.cap) + " on one buy. Not paid. " + permit.parent + " can raise the cap in Permit." };
   if (Number(c.price) > left(permit, requests)) return { status: "blocked", reason: "Only " + fmt(left(permit, requests)) + " is left this month. " + label + " costs " + fmt(c.price) + ", so it was not bought." };
   if (opts.estimated) {
-    return { status: "waiting", reason: label + " is not in the store catalogue. The AI estimates " + fmt(c.price) + " at " + c.shop + ". " + permit.parent + " must confirm this price once." };
+    return { status: "waiting", reason: label + " is not in the store catalogue. PACT estimates " + fmt(c.price) + " at " + c.shop + " from its price guide. " + permit.parent + " must confirm this price once." };
   }
   if (Number(c.price) > Number(permit.auto_under)) {
     return { status: "waiting", reason: label + " costs " + fmt(c.price) + ", above the auto limit of " + fmt(permit.auto_under) + ". " + permit.parent + " was asked for one yes." };
@@ -115,4 +167,4 @@ function summary(permit, requests) {
   };
 }
 
-module.exports = { CATALOGUE, SHOPS, fmt, findItem, defaultShop, baseItem, decide, spent, left, summary };
+module.exports = { CATALOGUE, SHOPS, fmt, findItem, guessPrice, defaultShop, baseItem, decide, spent, left, summary };
