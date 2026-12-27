@@ -114,3 +114,23 @@ body:after{opacity:.55;background:radial-gradient(circle at 65% 35%,rgba(217,247
 .toast{background:linear-gradient(180deg,#3A1C4F,#1A0B2E);color:#fff;border-radius:14px}
 .copy:hover{background:#E9F9B5}
 a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #3A1C4F;outline-offset:2px}
+
+/* judge pass v2.1: flatter stats, calmer meta type, clear mobile badge */
+.stats{gap:28px 36px}
+.stat{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0}
+.stat .n{font-size:44px;letter-spacing:-0.04em;line-height:1}
+.stat .d{margin-top:8px;color:var(--body)}
+.req-card .meta,.card .meta{font-family:inherit;letter-spacing:0}
+.tk .num{font-variant-numeric:tabular-nums}
+.mobilebar button{padding:10px 2px 9px}
+.mobilebar button .dot{top:2px;right:6px;min-width:16px;height:16px;line-height:16px;font-size:10px}
+.side{box-shadow:8px 0 30px -24px rgba(26,11,46,.7)}
+.side .logo{gap:10px;font-size:18px}
+.side .logo .mark{width:36px;height:36px}
+.side .out{background:transparent}
+@media (min-width:901px){
+  .main{padding:34px 44px 90px}
+  .home-grid{gap:24px}
+  .top{margin-bottom:22px}
+  .hello h2{font-size:29px}
+}
