@@ -2,7 +2,7 @@ let S = load();
 
 function load(){
   try{ const raw = localStorage.getItem("pact_v3"); if(raw) return JSON.parse(raw); }catch(e){}
-  return { budget:2000, cap:1500, autoUnder:1200, requests:[], log:[], chat:[
+  return { budget:2000, cap:1500, autoUnder:1200, paused:false, requests:[], log:[], chat:[
     {who:"ai", text:"Hi Riya. Tell me what you need and I will buy it inside your permit. If something is above your limits, I ask your parent."}
   ]};
 }
@@ -20,6 +20,7 @@ function show(name){
   render();
 }
 function setAuto(v){ S.autoUnder = Math.max(0, Number(v)||0); save(); render(); }
+function togglePause(){ S.paused = !S.paused; save(); render(); }
 function addMsg(who, text){ S.chat.push({who, text}); if(S.chat.length>40) S.chat.shift(); }
 function addLog(r){
   S.log.unshift(r.at+" · "+r.id+" · "+r.item+", "+rupees(r.price)+" at "+r.shop+" · "+r.status.toUpperCase()+" · "+r.reason);
@@ -91,6 +92,8 @@ function parentNo(id){
 
 function render(){
   document.getElementById("left").textContent = rupees(left());
+  document.getElementById("summary").textContent = "Spent " + rupees(spent()) + " of " + rupees(S.budget) + " in " + S.requests.filter(r=>r.status==="paid").length + " buys." + (S.paused ? " Permit is paused." : "");
+  document.getElementById("pausebtn").textContent = S.paused ? "Resume permit" : "Pause permit";
   document.getElementById("auto").value = S.autoUnder;
   const w = S.requests.filter(r=>r.status==="waiting");
   document.getElementById("pending").innerHTML = w.map(r=>
