@@ -1,0 +1,50 @@
+/* rebuilt journeys: parent home, student home, approvals, ask, permit */
+.hello{margin:2px 0 14px}
+.hello h2{font-size:26px;line-height:1.15;letter-spacing:-0.02em;margin:0 0 6px;color:var(--ink)}
+.hello p{margin:0;color:#2A2E5C;font-size:15.5px;max-width:60ch}
+.home-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:8px}
+.home-grid .sh{margin-top:4px}
+.ticker{padding:6px 18px}
+.tk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(14,16,46,.08);cursor:pointer}
+.tk:last-child{border-bottom:0}
+.tk b{display:block;font-size:15px}
+.tk .meta{display:block;font-size:12.5px}
+.tk-r{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tk-r .num{font-weight:700;font-size:14.5px}
+.tipcard{margin-top:14px;background:rgba(201,242,178,.35);border:1px solid rgba(169,220,146,.7);border-radius:20px;padding:16px 18px}
+.tipcard b{font-size:14.5px}
+.tipcard p{margin:6px 0 10px;font-size:14px;color:#2F4A1F;line-height:1.45}
+.empty{display:flex;flex-direction:column;gap:4px;padding:22px;text-align:left}
+.empty b{font-size:16px}
+.empty span{color:var(--muted);font-size:14px}
+.req-card .btns{margin-top:14px}
+.req-card .btns .btn{flex:1;min-width:130px}
+.linkrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(201,242,178,.3)}
+.linkrow code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:700;letter-spacing:.03em;color:var(--ink)}
+.altbox{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(37,42,120,.06);font-size:14px}
+.askbox{margin:16px 0 4px;background:var(--card);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:20px 22px;box-shadow:0 18px 40px -30px rgba(14,16,46,.45)}
+.askbox label{display:block;font-weight:750;font-size:17px;margin-bottom:10px;color:var(--ink)}
+.askrow{display:flex;gap:8px}
+.askrow input{flex:1;min-width:0;border:1px solid rgba(14,16,46,.16);background:#fff;border-radius:999px;padding:14px 20px;font:inherit;font-size:15.5px;color:var(--ink)}
+.askrow input:focus{outline:none;border-color:#252A78;box-shadow:0 0 0 3px rgba(37,42,120,.14)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.statebox{margin-top:14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:rgba(14,132,104,.1);color:#0B5A47}
+.statebox b{font-size:14.5px}
+.statebox span{font-size:13.5px}
+.statebox.off{background:rgba(174,46,54,.1);color:#8E2229}
+.permit-chip{font-size:12px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95);padding:7px 13px;border-radius:999px;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.mobilebar button .dot{position:absolute;top:3px;right:clamp(8px,14%,26px);display:none;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#AE2E36;color:#fff;font-size:10.5px;line-height:17px;text-align:center}
+.mobilebar button .dot.show{display:inline-block}
+.mobilebar button.on{background:rgba(201,242,178,.45);color:var(--ink)}
+.mobilebar button{font-size:12px}
+@media (max-width:900px){
+  .home-grid{grid-template-columns:1fr}
+  .hello h2{font-size:23px}
+  .askbox{padding:16px}
+  .askrow{flex-direction:column}
+  .askrow .btn{width:100%}
+  .top{align-items:center}
+  .permit-chip{font-size:11px;padding:6px 10px}
+  .req-card .btns .btn{min-width:0}
+}
+@media (max-width:420px){ .permit-chip{display:none} }
